@@ -1,0 +1,23 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-digitaltwinfrontend-dev-184619-authRole",
+      "UnauthRoleArn": "arn:aws:iam::565147107735:role/amplify-digitaltwinfrontend-dev-184619-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::565147107735:role/amplify-digitaltwinfrontend-dev-184619-authRole",
+      "Region": "eu-central-1",
+      "DeploymentBucketName": "amplify-digitaltwinfrontend-dev-184619-deployment",
+      "UnauthRoleName": "amplify-digitaltwinfrontend-dev-184619-unauthRole",
+      "StackName": "amplify-digitaltwinfrontend-dev-184619",
+      "StackId": "arn:aws:cloudformation:eu-central-1:565147107735:stack/amplify-digitaltwinfrontend-dev-184619/60e0da80-8157-11ed-b19a-0273f8d23fc4",
+      "AmplifyAppId": "d376cfr07fihig"
+    },
+    "categories": {
+      "hosting": {
+        "amplifyhosting": {
+          "appId": "d376cfr07fihig",
+          "type": "manual"
+        }
+      }
+    }
+  }
+}

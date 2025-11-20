@@ -1,0 +1,161 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id                String          @id @default(cuid())
+  name              String?
+  email             String?         @unique
+  password          String?
+  emailVerified     DateTime?
+  image             String?
+  role              UserRole        @default(DEMO)
+  accounts          Account[]
+  sessions          Session[]
+  Dashboard         Dashboard[]
+  OldAppsOwned      OldAppsOwned[]
+  Media             Media[]
+  settings          Json?
+  canViewDashboards DashboardUser[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Dashboard {
+  id         String               @id @default(cuid())
+  name       String?
+  owner      User?                @relation(fields: [ownerId], references: [id])
+  ownerId    String?
+  cards      DashboardCard[]
+  users      DashboardUser[]
+  locations  LocationDashboards[]
+  locationId String?
+  layout     Json?
+  isDemo     Boolean              @default(false)
+}
+
+model DashboardUser {
+  id          String        @id @default(cuid())
+  dashboard   Dashboard?    @relation(fields: [dashboardId], references: [id])
+  dashboardId String?
+  userId      String?
+  user        User?         @relation(fields: [userId], references: [id])
+  role        DashboardRole @default(VIEWER)
+}
+
+model DashboardCard {
+  id          String     @id @default(cuid())
+  name        String?
+  Dashboard   Dashboard? @relation(fields: [dashboardId], references: [id])
+  dashboardId String?
+  weight      Int?
+  data        Json?
+  gridArea    Json?
+}
+
+model OldAppsOwned {
+  id      String  @id @default(cuid())
+  tag     String
+  owner   User?   @relation(fields: [ownerId], references: [id])
+  ownerId String?
+}
+
+model Media {
+  id      String         @id @default(cuid())
+  name    String
+  url     String
+  key     String
+  status  ApprovalStatus @default(PENDING)
+  type    MediaType      @default(IMAGE)
+  owner   User?          @relation(fields: [ownerId], references: [id])
+  ownerId String?
+}
+
+model Location {
+  id         String               @id @default(cuid())
+  name       String
+  contactPerson String
+  address    String
+  matterport String?
+  imageUrl   String?
+  digitalTwinLevel Int @default(2)
+  locationImageUrl String?
+  isDemo     Boolean              @default(false)
+  dashboards LocationDashboards[]
+}
+
+model LocationDashboards {
+  dashboard   Dashboard @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
+  dashboardId String
+  location    Location  @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  locationId  String
+
+  @@id([locationId, dashboardId])
+}
+
+enum MediaType {
+  IMAGE
+  MODEL
+  UNITY_DATA
+  UNITY_BUILD
+  UNITY_LOADER
+  UNITY_FRAMEWORK
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UserRole {
+  DEMO
+  USER
+  ADMIN
+}
+
+enum DashboardRole {
+  VIEWER
+  EDITOR
+}
